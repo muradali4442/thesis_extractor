@@ -1,11 +1,11 @@
 from __future__ import annotations
 
 from pathlib import Path
+
 import click
-from . import pdf as pdfmod
-from . import rag as ragmod
+
 from . import eval as evalmod
-from . import visualize as vizmod
+from . import pdf as pdfmod
 from .preprocess import merge_text_and_tables
 
 
@@ -91,6 +91,8 @@ def rag():
 @click.option("--split-length", default=256, show_default=True)
 @click.option("--split-overlap", default=32, show_default=True)
 def rag_index(data_path: str, split_length: int, split_overlap: int):
+    from . import rag as ragmod
+
     store = ragmod.build_document_store()
     text = Path(data_path).read_text(encoding="utf-8")
     ragmod.index_texts(store, [text], split_length=split_length, split_overlap=split_overlap)
@@ -117,11 +119,13 @@ def rag_ask(
     split_overlap: int,
 ):
     # Build fresh store per run (simple & stateless for CI/demo)
+    from . import rag as ragmod
+
     store = ragmod.build_document_store()
     text = Path(data_path).read_text(encoding="utf-8")
     ragmod.index_texts(store, [text], split_length=split_length, split_overlap=split_overlap)
     pipe = ragmod.build_qa_pipeline(store, model=model, api_base_url=api_base_url, api_key=api_key)
-    ans, ctx = ragmod.ask(pipe, question, top_k=top_k)
+    ans, _ = ragmod.ask(pipe, question, top_k=top_k)
     click.echo(ans)
 
 
@@ -149,4 +153,6 @@ def viz():
 @viz.command("metrics")
 @click.option("--csv", "csv_path", type=click.Path(exists=True), required=True)
 def viz_metrics(csv_path: str):
+    from . import visualize as vizmod
+
     vizmod.plot_metrics(csv_path)

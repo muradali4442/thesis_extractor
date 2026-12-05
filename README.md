@@ -54,6 +54,12 @@ thesis-extractor rag ask   --data out/merged.md   --question "Which clinical out
 
 ---
 
+## Evaluate answers
+
+Run `thesis-extractor eval run --pred predictions.csv --gold references.csv --out results/metrics.csv`.
+Use a unique `id` and an `answer` column in each CSV. The reference file also accepts `gold_answer`.
+Scores use case-sensitive exact matches after trimming whitespace. Missing predictions count against recall and extra nonblank predictions count against precision.
+
 ## Config (example)
 Edit `configs/base.yaml` or pass flags:
 ```yaml
